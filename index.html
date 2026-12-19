@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cipher Quest – The Caesar Cipher Game</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <span class="deco d1" aria-hidden="true">✦</span>
+  <span class="deco d2" aria-hidden="true">🔑</span>
+  <span class="deco d3" aria-hidden="true">✦</span>
+  <span class="deco d4" aria-hidden="true">✉️</span>
+
+  <div class="app">
+    <header class="top">
+      <div>
+        <h1>Cipher Quest</h1>
+        <p class="subtitle">Can you crack the secret message?</p>
+      </div>
+      <div class="tools">
+        <button id="soundToggle" class="chip" type="button" aria-pressed="false">🔇 Sound off</button>
+        <button id="restartBtn" class="chip" type="button">↺ Restart game</button>
+      </div>
+    </header>
+
+    <section class="stats" aria-label="Your progress">
+      <div class="stat"><span class="stat-num" id="statScore">0</span><span class="stat-label">Score</span></div>
+      <div class="stat" title="Challenges you have solved"><span class="stat-num" id="statCompleted">0</span><span class="stat-label">Challenges completed</span></div>
+      <div class="stat" title="Challenges solved without using a hint"><span class="stat-num" id="statCorrect">0</span><span class="stat-label">Correct answers</span></div>
+      <div class="stat"><span class="stat-num" id="statStreak">0</span><span class="stat-label">Current streak</span></div>
+      <div class="stat badge-stat" id="badgeBox" hidden><span class="stat-num" aria-hidden="true">🏅</span><span class="stat-label">Junior Codebreaker</span></div>
+    </section>
+
+    <main>
+      <!-- HOME -->
+      <section id="view-home" class="view">
+        <p class="intro">Welcome, codebreaker! A Caesar cipher hides a message by sliding every letter along the alphabet. In Cipher Quest you will decode secret messages, encode your own, and play with the cipher until it feels like second nature.</p>
+
+        <div class="cards">
+          <article class="card c-lav">
+            <div class="card-icon" aria-hidden="true">🔍</div>
+            <h2>Decode the Message</h2>
+            <p>Crack a secret message using the shift key you are given. Earn points, build a streak, and unlock a badge.</p>
+            <button class="btn" type="button" data-start="decode">Start</button>
+          </article>
+          <article class="card c-peach">
+            <div class="card-icon" aria-hidden="true">✉️</div>
+            <h2>Encode Your Message</h2>
+            <p>Write your own secret note, pick a shift, and copy the result to share with a friend.</p>
+            <button class="btn" type="button" data-start="encode">Start</button>
+          </article>
+          <article class="card c-sage">
+            <div class="card-icon" aria-hidden="true">🗝️</div>
+            <h2>Practice Mode</h2>
+            <p>Experiment freely. Slide the shift and watch the alphabet move, with no score and no pressure.</p>
+            <button class="btn" type="button" data-start="practice">Start</button>
+          </article>
+        </div>
+
+        <details class="learn">
+          <summary>How does the Caesar cipher work?</summary>
+          <div class="learn-body">
+            <p>Every letter is replaced by the letter a fixed number of places further along the alphabet. That number is called the <strong>shift</strong> or <strong>key</strong>.</p>
+            <p>With a shift of 3, A becomes D, B becomes E, and so on. At the end the alphabet wraps around, so X becomes A, Y becomes B and Z becomes C.</p>
+            <p class="formula">Encrypted position = (original position + shift) mod 26</p>
+            <p>To decode, go the other way: subtract the shift instead (and wrap around again). Spaces, punctuation and numbers stay exactly as they are.</p>
+            <p>Example: <code>HELLO WORLD</code> with shift 3 becomes <code>KHOOR ZRUOG</code>.</p>
+            <p>Scoring: a correct answer earns 10 points, or 5 if you used a hint. Wrong answers never lose points, but they do reset your streak.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- DECODE -->
+      <section id="view-decode" class="view" hidden>
+        <button class="back" type="button" data-back>← Back to dashboard</button>
+        <h2 class="view-title">Decode the Message</h2>
+
+        <fieldset class="levels">
+          <legend>Difficulty</legend>
+          <label><input type="radio" name="difficulty" value="easy" checked><span>Easy</span></label>
+          <label><input type="radio" name="difficulty" value="medium"><span>Medium</span></label>
+          <label><input type="radio" name="difficulty" value="hard"><span>Hard</span></label>
+        </fieldset>
+
+        <div class="note" id="note">
+          <div class="seal" aria-label="Shift key"><span class="seal-small">Shift</span><span class="seal-num" id="shiftKey">3</span></div>
+          <p class="note-label">Secret message</p>
+          <p class="cipher-text" id="cipherText" aria-live="polite"></p>
+          <p class="note-help">Move every letter <strong>back</strong> by the shift key to read it.</p>
+        </div>
+
+        <label class="field-label" for="answer">Your decoded message</label>
+        <input id="answer" class="input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="none" placeholder="Tap the letters below or type here">
+        <div class="keyboard" id="kbDecode" aria-label="On-screen keyboard"></div>
+
+        <div class="actions">
+          <button id="submitBtn" class="btn" type="button">Submit Answer</button>
+          <button id="hintBtn" class="btn btn-soft" type="button">Hint</button>
+          <button id="newBtn" class="btn btn-soft" type="button">New Challenge</button>
+        </div>
+
+        <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+        <p id="hintBox" class="hint-box" hidden></p>
+
+        <div class="progress-wrap">
+          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-label="Progress toward the Junior Codebreaker badge" id="progressBar"><div id="progressFill"></div></div>
+          <p id="progressText" class="progress-text"></p>
+        </div>
+      </section>
+
+      <!-- ENCODE -->
+      <section id="view-encode" class="view" hidden>
+        <button class="back" type="button" data-back>← Back to dashboard</button>
+        <h2 class="view-title">Encode Your Message</h2>
+
+        <fieldset class="levels">
+          <legend>Direction</legend>
+          <label><input type="radio" name="encMode" value="encode" checked><span>Encode</span></label>
+          <label><input type="radio" name="encMode" value="decode"><span>Decode</span></label>
+        </fieldset>
+
+        <label class="field-label" for="encInput" id="encInputLabel">Original message</label>
+        <textarea id="encInput" class="input" rows="4" inputmode="none" placeholder="HELLO WORLD"></textarea>
+        <div class="keyboard" id="kbEncode" aria-label="On-screen keyboard"></div>
+
+        <label class="field-label" for="encShift">Shift key</label>
+        <select id="encShift" class="input select"></select>
+
+        <div class="actions">
+          <button id="encBtn" class="btn" type="button">Encode</button>
+          <button id="encReset" class="btn btn-soft" type="button">Reset</button>
+        </div>
+
+        <p class="field-label" id="encOutLabel">Encrypted message</p>
+        <div class="output" id="encOutput" aria-live="polite" aria-labelledby="encOutLabel">Your result will appear here.</div>
+        <div class="actions">
+          <button id="copyBtn" class="btn btn-soft" type="button" disabled>Copy</button>
+        </div>
+      </section>
+
+      <!-- PRACTICE -->
+      <section id="view-practice" class="view" hidden>
+        <button class="back" type="button" data-back>← Back to dashboard</button>
+        <h2 class="view-title">Practice Mode</h2>
+
+        <label class="field-label" for="prInput">Original text</label>
+        <textarea id="prInput" class="input" rows="3" inputmode="none">Hello, World!</textarea>
+        <div class="keyboard" id="kbPractice" aria-label="On-screen keyboard"></div>
+
+        <label class="field-label" for="prShift">Shift key: <strong id="prShiftVal">3</strong></label>
+        <input id="prShift" class="slider" type="range" min="1" max="25" value="3">
+
+        <div class="two-col">
+          <div>
+            <p class="field-label">Encrypted output</p>
+            <div class="output" id="prEnc"></div>
+          </div>
+          <div>
+            <p class="field-label">Decoded output <span class="muted">(your text shifted back)</span></p>
+            <div class="output" id="prDec"></div>
+          </div>
+        </div>
+
+        <h3 class="sub-title">The shifted alphabet</h3>
+        <p class="muted">Top row is the original letter, bottom row is what it becomes. Letters used in your text are highlighted.</p>
+        <div class="alphabet" id="alphabet" aria-label="Alphabet shift demonstration"></div>
+        <p class="alpha-line"><span class="muted">Original:</span> <code id="alphaOrig"></code></p>
+        <p class="alpha-line"><span class="muted">Encrypted:</span> <code id="alphaEnc"></code></p>
+      </section>
+    </main>
+
+    <footer class="foot">Made with ✦ for little codebreakers</footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="script.js"></script>
+</body>
+</html>
